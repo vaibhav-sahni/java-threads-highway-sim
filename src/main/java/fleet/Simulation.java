@@ -106,9 +106,9 @@ public class Simulation implements Runnable {
         Bus bus = new Bus("Bus-A", "CityBus", 80.0, 6);
         Truck truck = new Truck("Truck-A", "Hauler", 100.0, 8);
 
-        // initial fuel levels (set sensible defaults for demo)
+       
         if (car instanceof FuelConsumable) ((FuelConsumable) car).refuel(50.0);
-        if (bus instanceof FuelConsumable) ((FuelConsumable) bus).refuel(100.0);
+        if (bus instanceof FuelConsumable) ((FuelConsumable) bus).refuel(1.0);
         if (truck instanceof FuelConsumable) ((FuelConsumable) truck).refuel(200.0);
 
         addVehicle(car);
@@ -308,15 +308,10 @@ public class Simulation implements Runnable {
             status = "Running";
         }
 
-        public void refuel(double amount) {
+        public synchronized void refuel(double amount) {
             if (vehicle instanceof FuelConsumable) {
                 try {
                     ((FuelConsumable) vehicle).refuel(amount);
-                    // Do NOT change pause/resume state here -- refuelling must not alter
-                    // whether the simulation or this vehicle is paused or running.
-                    // Do not modify the `status` string here to avoid overwriting
-                    // an explicit paused/out-of-fuel state; GUI will pick up the
-                    // updated fuel level from the vehicle object when refreshed.
                 } catch (InvalidOperationException e) {
                     System.err.println("Refuel failed: " + e.getMessage());
                 }
