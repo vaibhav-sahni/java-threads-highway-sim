@@ -107,9 +107,9 @@ public class Simulation implements Runnable {
         Truck truck = new Truck("Truck-A", "Hauler", 100.0, 8);
 
        
-        if (car instanceof FuelConsumable) ((FuelConsumable) car).refuel(50.0);
+        if (car instanceof FuelConsumable) ((FuelConsumable) car).refuel(1.0);
         if (bus instanceof FuelConsumable) ((FuelConsumable) bus).refuel(1.0);
-        if (truck instanceof FuelConsumable) ((FuelConsumable) truck).refuel(200.0);
+        if (truck instanceof FuelConsumable) ((FuelConsumable) truck).refuel(1.2);
 
         addVehicle(car);
         addVehicle(bus);
@@ -171,12 +171,10 @@ public class Simulation implements Runnable {
         tasks.clear();
     }
 
-    public void refuelVehicle(String vehicleId, double amount) {
+    public synchronized void refuelVehicle(String vehicleId, double amount) {
         for (VehicleTask t : tasks) {
             if (t.getVehicle().getID().equals(vehicleId)) {
-                // delegate fuel update to the vehicle's task. Do NOT change
-                // global simulation state (running/paused) here -- refuelling
-                // should not automatically resume or pause the simulation.
+                
                 t.refuel(amount);
                 return;
             }
@@ -207,12 +205,12 @@ public class Simulation implements Runnable {
         }
     }
 
-    public int getHighwayDistance() {
+    public synchronized int getHighwayDistance() {
         return highwayDistance;
     }
 
     // elapsed time in seconds
-    public long getElapsedSeconds() {
+    public synchronized long getElapsedSeconds() {
         long elapsed = accumulatedMillis;
         if (startTimeMillis > 0 && !globallyPaused) {
             elapsed += System.currentTimeMillis() - startTimeMillis;
@@ -221,7 +219,7 @@ public class Simulation implements Runnable {
     }
 
     // return table-friendly snapshot: {id, mileage, fuel, status}
-    public java.util.List<String[]> getVehicleTableSnapshot() {
+    public synchronized java.util.List<String[]> getVehicleTableSnapshot() {
         java.util.List<String[]> rows = new java.util.ArrayList<>();
         for (VehicleTask t : tasks) {
             String id = t.getVehicle().getID();
